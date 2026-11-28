@@ -281,6 +281,11 @@ describe('caja de ritmos', () => {
       ).toBe(true);
       expect(rhythmFromParams(rhythmToParams(config)), preset.id).toEqual(config);
     }
+    // Ninguno se repite: ni el nombre ni el patrón (el botón marca el que coincide con lo que suena).
+    expect(new Set(DRUM_PRESETS.map((preset) => preset.id)).size).toBe(DRUM_PRESETS.length);
+    expect(new Set(DRUM_PRESETS.map((preset) => preset.name)).size).toBe(DRUM_PRESETS.length);
+    const patterns = DRUM_PRESETS.map(({ config }) => rhythmToParams({ ...config, bpm: 0 }).toString());
+    expect(new Set(patterns).size).toBe(DRUM_PRESETS.length);
   });
 
   it('cualquier ritmo pasa a la batería tal como suena: cada golpe en la fila de su instrumento', () => {
@@ -441,15 +446,25 @@ describe('los ritmos de fondo de una vuelta', () => {
     expect(all.map((fondo) => fondo.name)).toEqual([
       '4/4',
       '3/4',
+      '2/4',
       '6/8',
+      '12/8',
       '7/8',
       'Rock',
+      'Pop',
       'Balada',
-      'Bossa',
-      'Cumbia',
+      'Funk',
       'Shuffle',
+      'Bossa',
+      'Samba',
+      'Cumbia',
+      'Bolero',
+      'Milonga',
+      'Reggae',
       'Vals',
     ]);
+    // Cada uno suena distinto: ninguno repite el patrón de otro.
+    expect(new Set(all.map(({ config }) => fondoToParam({ ...config, bpm: 0 }))).size).toBe(all.length);
     for (const { config } of all) expect(fondoFromParam(fondoToParam(config))).toEqual(config);
   });
 

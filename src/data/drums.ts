@@ -122,9 +122,90 @@ export const DRUM_PRESETS: DrumPreset[] = [
     }),
   },
   {
+    // El bombo que se adelanta al tres empuja la canción sin ser rock.
+    id: 'pop',
+    name: 'Pop',
+    config: drumConfig(100, {
+      bombo: 'X.....x.X.......',
+      caja: '....X.......X...',
+      hihat: 'x.x.x.x.x.x.x.x.',
+    }),
+  },
+  {
+    id: 'disco',
+    name: 'Disco',
+    config: drumConfig(118, {
+      bombo: 'X...X...X...X...',
+      caja: '....X.......X...',
+      hihat: 'x...x...x...x...',
+      abierto: '..x...x...x...x.',
+    }),
+  },
+  {
+    // La caja una sola vez por compás, en el tres: a 140 se siente a 70, pesado.
+    id: 'medio',
+    name: 'Medio tiempo',
+    config: drumConfig(140, {
+      bombo: 'X.........x.....',
+      caja: '........X.......',
+      hihat: 'x.x.x.x.x.x.x.x.',
+    }),
+  },
+  {
+    // También en medio tiempo, con el hi-hat que se acelera al final del compás.
+    id: 'trap',
+    name: 'Trap',
+    config: drumConfig(140, {
+      bombo: 'X......x..x.....',
+      caja: '........X.......',
+      hihat: 'x.x.x.x.x.x.xxxx',
+    }),
+  },
+  {
+    id: 'bolero',
+    name: 'Bolero',
+    config: drumConfig(80, {
+      bombo: 'X.......X.......',
+      aro: '....x.....x.x...',
+      percu: 'x.x.x.x.x.x.x.x.',
+    }),
+  },
+  {
+    // El surdo marca el segundo tiempo de cada 2/4, y el hi-hat hace de ganzá.
+    id: 'samba',
+    name: 'Samba',
+    config: drumConfig(100, {
+      bombo: 'x...X...x...X...',
+      aro: 'x.x..x.x.x.x..x.',
+      hihat: 'xxxXxxxXxxxXxxxX',
+    }),
+  },
+  {
+    // Rumba flamenca: las palmas a contratiempo y el cajón (bombo y caja).
+    id: 'rumba',
+    name: 'Rumba',
+    config: drumConfig(104, {
+      bombo: 'X.......X.....x.',
+      caja: '....X..x....X...',
+      palma: '..x...x...x...x.',
+    }),
+  },
+  {
+    // En 2/4, el 3+3+2: los dos primeros golpes largos y el último corto.
+    id: 'milonga',
+    name: 'Milonga',
+    config: drumConfig(92, { bombo: 'X..x..x.', aro: '....x...', hihat: 'x.x.x.x.' }),
+  },
+  {
     id: 'lento',
     name: 'Vals',
     config: drumConfig(84, { bombo: 'X...........', caja: '....x...x...', hihat: 'X.x.x.x.x.x.' }),
+  },
+  {
+    // Dos grupos de tres corcheas: el bombo en el uno de cada uno y la caja en el segundo.
+    id: 'seisocho',
+    name: '6/8',
+    config: drumConfig(90, { bombo: 'X...........', caja: '......X.....', hihat: 'X.x.x.X.x.x.' }),
   },
   {
     id: 'siete',

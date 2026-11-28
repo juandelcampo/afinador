@@ -61,14 +61,19 @@ const MODES: ReadonlyArray<{ value: Mode; label: string }> = [
 ];
 
 const PRESETS: ReadonlyArray<{ label: string; meter: Meter }> = [
-  { label: '4/4', meter: { groups: [1, 1, 1, 1], denom: 4 } },
+  { label: '2/4', meter: { groups: [1, 1], denom: 4 } },
   { label: '3/4', meter: { groups: [1, 1, 1], denom: 4 } },
+  { label: '4/4', meter: { groups: [1, 1, 1, 1], denom: 4 } },
   { label: '5/4', meter: { groups: [3, 2], denom: 4 } },
+  { label: '7/4', meter: { groups: [4, 3], denom: 4 } },
   { label: '6/8', meter: { groups: [3, 3], denom: 8 } },
+  { label: '9/8', meter: { groups: [3, 3, 3], denom: 8 } },
+  { label: '12/8', meter: { groups: [3, 3, 3, 3], denom: 8 } },
   { label: '5/8', meter: { groups: [3, 2], denom: 8 } },
   { label: '7/8 2+2+3', meter: { groups: [2, 2, 3], denom: 8 } },
   { label: '7/8 3+2+2', meter: { groups: [3, 2, 2], denom: 8 } },
   { label: '9/8 2+2+2+3', meter: { groups: [2, 2, 2, 3], denom: 8 } },
+  { label: '10/8 3+3+2+2', meter: { groups: [3, 3, 2, 2], denom: 8 } },
   { label: '11/8 3+3+3+2', meter: { groups: [3, 3, 3, 2], denom: 8 } },
 ];
 
@@ -80,14 +85,26 @@ const EUCLID_PRESETS: ReadonlyArray<{ label: string; pulses: number; steps: numb
   { label: 'Bossa', pulses: 5, steps: 16, rotation: 10 },
   { label: 'Campana africana', pulses: 7, steps: 12 },
   { label: 'Khafif', pulses: 2, steps: 5 },
+  { label: 'Cumbia', pulses: 3, steps: 4 },
+  // 7/8 búlgaro de 2+2+3; girada tres pasos, arranca por los grupos de dos.
+  { label: 'Ruchenitza', pulses: 3, steps: 7, rotation: 3 },
+  // 9/8 turco de 2+2+2+3.
+  { label: 'Aksak', pulses: 4, steps: 9, rotation: 3 },
+  { label: 'Venda', pulses: 5, steps: 12 },
+  { label: 'Samba', pulses: 7, steps: 16 },
   { label: 'Cuatro parejos', pulses: 4, steps: 16 },
 ];
 
+/** Cuántos golpes de cada línea: los de dos contra tres, los de tresillos sobre negras y los más raros. */
 const POLY_PRESETS: ReadonlyArray<[number, number]> = [
   [3, 2],
+  [2, 3],
   [4, 3],
-  [5, 4],
+  [3, 4],
+  [5, 2],
   [5, 3],
+  [5, 4],
+  [7, 3],
   [7, 4],
 ];
 

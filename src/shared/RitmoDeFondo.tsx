@@ -32,10 +32,25 @@ export const FONDOS: { compases: Fondo[]; baterias: Fondo[] } = {
   compases: [
     meter('4/4', [1, 1, 1, 1], 4),
     meter('3/4', [1, 1, 1], 4),
+    meter('2/4', [1, 1], 4),
     meter('6/8', [3, 3], 8),
+    meter('12/8', [3, 3, 3, 3], 8),
     meter('7/8', [2, 2, 3], 8),
   ],
-  baterias: ['rock', 'balada', 'bossa', 'cumbia', 'shuffle', 'lento'].map(drums),
+  baterias: [
+    'rock',
+    'pop',
+    'balada',
+    'funk',
+    'shuffle',
+    'bossa',
+    'samba',
+    'cumbia',
+    'bolero',
+    'milonga',
+    'reggae',
+    'lento',
+  ].map(drums),
 };
 
 /** El ritmo como va en la URL de otra herramienta. */
