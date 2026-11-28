@@ -1,16 +1,15 @@
-// La vuelta suena: un rasguido por pulso, uno solo por acorde o un arpegio. Cuenta en pulsos con el reloj
+// La vuelta suena con un patrón de rasgueo o de arpegio (`core/patrones`), en corcheas. Cuenta en pulsos con el reloj
 // común (`transport`): si suena con un ritmo, el tempo es el del ritmo, y los pulsos son los de su compás
 // (`pulseGrid`): en un 6/8 rasguea dos veces por compás, en un 7/8 de 2+2+3, tres desparejas.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { getAudio } from '~/audio/engine';
 import { pluckString } from '~/audio/instrument';
 import { transport, type Voice } from '~/audio/transport';
+import { hitsAt, vueltaPattern, type Feel } from '~/core/patrones';
 import { QUARTER_GRID, type PulseGrid } from '~/core/rhythm';
 import type { Voicing } from '~/core/vuelta';
 
-export type { Voicing };
-
-export type Feel = 'pulso' | 'acorde' | 'arpegio';
+export type { Feel, Voicing };
 
 /** Un acorde de la vuelta: lo que suena y cuántos pulsos dura. */
 export interface Step {
@@ -29,31 +28,25 @@ function strumVoicing(voicing: Voicing, a4: number, when: number, velocity: numb
 }
 
 /**
- * Un pulso de arpegio, en corcheas: dos en una negra, tres en un pulso de 6/8. El bajo al entrar al
- * acorde y después las otras cuerdas, subiendo y bajando (como p i m a m i). `eighth` es la corchea dentro
+ * Un pulso del patrón, en corcheas: dos en una negra, tres en un pulso de 6/8. `eighth` es la corchea dentro
  * del acorde donde empieza este pulso, para seguir la cuenta donde quedó.
  */
-function arpeggiate(
+function playPulse(
   voicing: Voicing,
+  feel: Feel,
   a4: number,
   when: number,
   beat: number,
   length: number,
   eighth: number,
 ) {
-  const sounding = voicing.flatMap((midi, stringIndex) => (midi === null ? [] : [{ midi, stringIndex }]));
-  if (!sounding.length) return;
-  const [bass, ...upper] = sounding;
-  const cycle = upper.length > 1 ? [...upper, ...upper.slice(1, -1).reverse()] : upper;
+  const pattern = vueltaPattern(feel);
   const notes = Math.max(1, Math.round(length * 2));
   for (let index = 0; index < notes; index++) {
-    const count = eighth + index;
-    const note = count === 0 || !cycle.length ? bass! : cycle[(count - 1) % cycle.length]!;
-    pluckString(note.stringIndex, note.midi, {
-      a4,
-      when: when + (index * length * beat) / notes,
-      velocity: count === 0 ? 0.9 : 0.6,
-    });
+    const at = when + (index * length * beat) / notes;
+    hitsAt(voicing, pattern, eighth + index).forEach((hit) =>
+      pluckString(hit.stringIndex, hit.midi, { a4, when: at + hit.delay, velocity: hit.velocity }),
+    );
   }
 }
 
@@ -138,10 +131,7 @@ export function useVuelta({
           const first = pulse === 0;
           const nextTime = transport.timeOf(nextBeat);
           const beat = transport.secondsPerBeat();
-          if (mode === 'arpegio') arpeggiate(step.voicing, pitch, nextTime, beat, length, eighth);
-          else if (first || mode === 'pulso') {
-            strumVoicing(step.voicing, pitch, nextTime, first ? 0.9 : 0.5, first ? 0.03 : 0.018);
-          }
+          playPulse(step.voicing, mode, pitch, nextTime, beat, length, eighth);
           if (first) {
             const playing = index;
             const delay = Math.max(0, (nextTime - ctx.currentTime) * 1000);

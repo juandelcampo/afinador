@@ -10,7 +10,7 @@ import { readVuelta, voicingOf, fingerOf, vueltaSteps } from '~/core/vuelta';
 import { VUELTA_GROUPS, VUELTAS } from '~/data/vueltas';
 import { fondoFromParam, fondoToParam } from '~/shared/RitmoDeFondo';
 import { useAcompanamiento } from '~/shared/useAcompanamiento';
-import type { Feel } from '~/shared/useVuelta';
+import { DEFAULT_FEEL, type Feel } from '~/core/patrones';
 import { noteToMidi } from '~/core/notes';
 import {
   ALL_SCALES,
@@ -96,7 +96,7 @@ export default function EscalasRoute() {
   const [droneOn, setDroneOn] = useState(false);
   /** El modal del fondo: el drone o la vuelta. */
   const [droneSheet, setDroneSheet] = useState(false);
-  const [feel, setFeel] = useState<Feel>('pulso');
+  const [feel, setFeel] = useState<Feel>(DEFAULT_FEEL);
   /** La nota que está sonando en el recorrido, para iluminarla. */
   const [lit, setLit] = useState<ScaleNote | null>(null);
   const [litStep, setLitStep] = useState<number | null>(null);

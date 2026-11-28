@@ -5,9 +5,10 @@ import type { Chord } from '~/core/harmony';
 import { Link } from 'react-router';
 import { RitmoDeFondo } from '~/shared/RitmoDeFondo';
 import { TEMPO_RANGE } from '~/shared/settings';
-import type { Feel } from '~/shared/useVuelta';
+import type { Feel } from '~/core/patrones';
+import { ComoSeToca } from '~/shared/ComoSeToca';
 import { Icon } from '~/shared/ui/Icon';
-import { Button, Field, Segmented } from '~/shared/ui/ui';
+import { Button } from '~/shared/ui/ui';
 import ui from '~/shared/ui/ui.module.css';
 import styles from './escalas.module.css';
 
@@ -71,19 +72,7 @@ export function VueltaPanel({
           />
         </label>
         <RitmoDeFondo value={fondo} tempo={tempo} onChange={onFondo} />
-        <Field label="Cómo se toca" as="div" className={styles.vueltaFeel}>
-          <Segmented
-            label="Cómo se toca"
-            stretch
-            value={feel}
-            options={[
-              { value: 'pulso', label: 'Rasgueo' },
-              { value: 'acorde', label: 'Un golpe' },
-              { value: 'arpegio', label: 'Arpegio' },
-            ]}
-            onChange={onFeel}
-          />
-        </Field>
+        <ComoSeToca className={styles.vueltaFeel} value={feel} onChange={onFeel} />
       </div>
       <section aria-label="Otra vuelta">
         <h3 className={ui.label}>Otra vuelta</h3>

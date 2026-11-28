@@ -313,13 +313,16 @@ test.describe('armonía', () => {
     await expect(page).toHaveURL(/v=Cmaj7\*2_G/);
     await page.keyboard.press('Escape');
 
-    // Todos iguales de una, y en arpegio suena nota por nota.
+    // Todos iguales de una, y en arpegio suena nota por nota, con los patrones de Escuchar del Afinador.
     await page
       .getByRole('group', { name: 'Pulsos de todos los acordes' })
       .getByRole('button', { name: '8' })
       .click();
     await expect(page).toHaveURL(/v=Cmaj7\*8_G\*8/);
-    await page.getByRole('button', { name: 'Arpegio' }).click();
+    await page.getByRole('button', { name: 'Cómo se toca: Rasgueo' }).click();
+    const patron = page.getByRole('combobox', { name: 'Patrón' });
+    await expect(patron).toHaveValue('travis');
+    await patron.selectOption({ label: 'Bajo y agudas' });
     await page.locator('#vuelta-toggle').click();
     await expect.poll(() => plucks(page)).toBeGreaterThanOrEqual(3);
     await page.locator('#vuelta-toggle').click();

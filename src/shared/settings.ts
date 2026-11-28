@@ -5,11 +5,12 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 import type { Notation } from '~/core/notes';
 import { TUNINGS } from '~/data/tunings';
 import type { FigureKind } from '~/core/figure';
+import type { PlayStyle } from '~/core/patrones';
 import { DEFAULT_DRONE, sanitizeDrone, type DroneSound } from '~/core/drone';
 import { CANALES, DEFAULT_MEZCLA, type Canal } from '~/audio/engine';
 
 export type TunerMode = 'guided' | 'auto';
-export type PlayStyle = 'arp' | 'strum';
+export type { PlayStyle };
 /** El tema de la pantalla: el del sistema hasta que se elige uno. */
 export type Theme = 'system' | 'light' | 'dark';
 /** Qué dice cada nota sobre el mástil: su nombre o su grado. Primero el nombre: hay que ubicarlas. */

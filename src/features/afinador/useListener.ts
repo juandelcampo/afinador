@@ -3,49 +3,11 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { getAudio } from '~/audio/engine';
 import { pluckString } from '~/audio/instrument';
 import { noteToMidi } from '~/core/notes';
+import { ARP_PATTERNS, knownPattern, STRUM_PATTERNS } from '~/core/patrones';
 import { TEMPO_RANGE, useSettings, type PlayStyle } from '~/shared/settings';
 
+export { ARP_PATTERNS, STRUM_PATTERNS };
 export type { PlayStyle };
-
-interface ArpPattern {
-  id: string;
-  name: string;
-  /** Cuerdas por paso, numeradas como en la guitarra (6 grave, 1 aguda). */
-  steps: number[][];
-}
-
-interface StrumPattern {
-  id: string;
-  name: string;
-  /** Segundos entre cuerda y cuerda de un mismo rasguido. */
-  spread: number;
-  steps: Array<'down' | 'up' | null>;
-}
-
-export const ARP_PATTERNS: ArpPattern[] = [
-  { id: 'up', name: 'Ascendente', steps: [[6], [5], [4], [3], [2], [1]] },
-  { id: 'updown', name: 'Sube y baja', steps: [[6], [5], [4], [3], [2], [1], [2], [3], [4], [5]] },
-  { id: 'travis', name: 'Pulgar alternado', steps: [[6], [2], [4], [3], [5], [2], [4], [3]] },
-  { id: 'pinch', name: 'Bajo y agudas', steps: [[6, 1], [3], [2], [3], [5, 1], [3], [2], [3]] },
-];
-
-export const STRUM_PATTERNS: StrumPattern[] = [
-  { id: 'single', name: 'Una bajada', spread: 0.03, steps: ['down', null, null, null] },
-  {
-    id: 'slow',
-    name: 'Bajada lenta',
-    spread: 0.11,
-    steps: ['down', null, null, null, null, null, null, null],
-  },
-  { id: 'folk', name: 'Folk', spread: 0.02, steps: ['down', null, 'down', 'up', null, 'up', 'down', 'up'] },
-  { id: 'waltz', name: 'Vals', spread: 0.024, steps: ['down', null, 'down', 'up', 'down', 'up'] },
-];
-
-/** Lo guardado puede nombrar un patrón que ya no existe: entonces vale el primero. */
-function knownPattern(style: PlayStyle, id: string) {
-  const list = style === 'arp' ? ARP_PATTERNS : STRUM_PATTERNS;
-  return list.some((item) => item.id === id) ? id : list[0]!.id;
-}
 
 const STRINGS = 6;
 const LOOKAHEAD = 0.12;

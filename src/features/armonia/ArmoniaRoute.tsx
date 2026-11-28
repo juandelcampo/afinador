@@ -67,7 +67,8 @@ import { ChordDiagram } from '~/shared/ChordDiagram';
 import { Mezcla } from '~/shared/Fader';
 import { fondoFromParam, fondoToParam, RitmoDeFondo } from '~/shared/RitmoDeFondo';
 import { useAcompanamiento } from '~/shared/useAcompanamiento';
-import type { Feel } from '~/shared/useVuelta';
+import { ComoSeToca } from '~/shared/ComoSeToca';
+import { DEFAULT_FEEL, type Feel } from '~/core/patrones';
 import { TEMPO_RANGE, useSettings } from '~/shared/settings';
 import { useHydrated } from '~/shared/useHydrated';
 import { Icon, PlayIcon } from '~/shared/ui/Icon';
@@ -431,7 +432,7 @@ export default function ArmoniaRoute() {
   /** El ritmo de fondo viene en la URL; con él, manda su tempo. */
   const fondoParam = params.get('ritmo');
   const fondo = useMemo(() => fondoFromParam(fondoParam), [fondoParam]);
-  const [feel, setFeel] = useState<Feel>('pulso');
+  const [feel, setFeel] = useState<Feel>(DEFAULT_FEEL);
   const [geometry, setGeometry] = useState<Geometry>('cuadrado');
   /** Un modal por vez: el editor del acorde, las vueltas para arrancar o las cadencias. */
   const [sheet, setSheet] = useState<'editor' | 'arrancar' | 'cerrar' | null>(null);
@@ -1207,20 +1208,7 @@ export default function ArmoniaRoute() {
                       />
                     </label>
                     <RitmoDeFondo value={fondo} tempo={tempo} onChange={chooseFondo} />
-                    <div className={`${ui.field} ${styles.fullRow}`}>
-                      <span>Cómo se toca</span>
-                      <Segmented
-                        label="Cómo se toca"
-                        stretch
-                        value={feel}
-                        options={[
-                          { value: 'pulso', label: 'Rasgueo' },
-                          { value: 'acorde', label: 'Un golpe' },
-                          { value: 'arpegio', label: 'Arpegio' },
-                        ]}
-                        onChange={setFeel}
-                      />
-                    </div>
+                    <ComoSeToca className={styles.fullRow} value={feel} onChange={setFeel} />
                     {/* Va con lo que dice cómo suena, no con Cerrar con… y Otra vuelta…: pegado a esos parecía
                         su título. Cada acorde de la vuelta puede tener la suya tocándolo. */}
                     <div className={`${ui.field} ${styles.fullRow}`}>

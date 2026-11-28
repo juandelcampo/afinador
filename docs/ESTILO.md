@@ -114,6 +114,7 @@ Todo está en `src/shared/`. Antes de escribir CSS para un control, fijate si ya
 | Un ritmo que suena de fondo               | `RitmoDeFondo` (va en la URL como `ritmo=`)  | `RitmoDeFondo.tsx` |
 | El diapasón                               | `Diapason`                                   | `Diapason.tsx`     |
 | Rasgueo o arpegio de un acorde suelto     | `ShapeStyleToggle`                           | `ShapeStyle.tsx`   |
+| Cómo se toca una vuelta (y el patrón)     | `ComoSeToca`                                 | `ComoSeToca.tsx`   |
 | Explicación chica en gris                 | `className={ui.hint}`                        | `ui/ui.module.css` |
 | Link a otra herramienta ("… →")           | `className={ui.bridge}` en un `Link`         | `ui/ui.module.css` |
 
