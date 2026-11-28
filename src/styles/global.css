@@ -1,3 +1,49 @@
+/* ♭ ♮ ♯: ni Archivo ni Plex Mono los traen, y el sistema los ponía con otra letra, cada aparato con la suya y el
+   ♭ más finito que el resto. Salen de Noto Sans Symbols (licencia OFL) en el mismo peso que el texto, recortada a
+   esos tres signos; el ♯ y el ♮ se achicaron y subieron para quedar a la altura del ♭. Solo se bajan si hay uno. */
+@font-face {
+  font-family: 'Alteraciones';
+  src: url('./fonts/alteraciones-400.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+  unicode-range: U+266D-266F;
+}
+@font-face {
+  font-family: 'Alteraciones';
+  src: url('./fonts/alteraciones-500.woff2') format('woff2');
+  font-weight: 500;
+  font-display: swap;
+  unicode-range: U+266D-266F;
+}
+@font-face {
+  font-family: 'Alteraciones';
+  src: url('./fonts/alteraciones-600.woff2') format('woff2');
+  font-weight: 600;
+  font-display: swap;
+  unicode-range: U+266D-266F;
+}
+@font-face {
+  font-family: 'Alteraciones';
+  src: url('./fonts/alteraciones-700.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+  unicode-range: U+266D-266F;
+}
+@font-face {
+  font-family: 'Alteraciones';
+  src: url('./fonts/alteraciones-800.woff2') format('woff2');
+  font-weight: 800;
+  font-display: swap;
+  unicode-range: U+266D-266F;
+}
+@font-face {
+  font-family: 'Alteraciones';
+  src: url('./fonts/alteraciones-900.woff2') format('woff2');
+  font-weight: 900;
+  font-display: swap;
+  unicode-range: U+266D-266F;
+}
+
 :root {
   color-scheme: light dark;
   --paper: #ffffff;
@@ -19,9 +65,9 @@
   --split: var(--split-width) solid var(--ink);
   /* Tres voces: Archivo ancha y negra para títulos, Archivo para botones y rótulos, Plex Mono para los
      datos (notas, números, intervalos). Las dos vienen con la app (root.tsx). */
-  --heavy: 'Archivo Variable', 'Arial Black', 'Helvetica Neue', Arial, sans-serif;
-  --ui: 'Archivo Variable', 'Helvetica Neue', Arial, sans-serif;
-  --mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --heavy: 'Alteraciones', 'Archivo Variable', 'Arial Black', 'Helvetica Neue', Arial, sans-serif;
+  --ui: 'Alteraciones', 'Archivo Variable', 'Helvetica Neue', Arial, sans-serif;
+  --mono: 'Alteraciones', 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
   /* Sombra dura de los botones: se hunden al apretarlos. */
   --lift: 4px;
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
