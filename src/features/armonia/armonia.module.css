@@ -353,7 +353,10 @@ p + .group {
 }
 .group summary {
   position: relative;
-  padding: 11px 28px 11px 0;
+  /* El renglón llega hasta los bordes del bloque: el foco y el gris de pasar el mouse caen en el margen,
+     no encima del nombre. */
+  margin-inline: calc(-1 * var(--gutter));
+  padding: 11px calc(var(--gutter) + 26px) 11px var(--gutter);
   list-style: none;
   cursor: pointer;
   font: 900 semi-expanded 14px/1.2 var(--heavy);
@@ -369,12 +372,21 @@ p + .group {
   content: '';
   position: absolute;
   top: 50%;
-  right: 0;
+  right: var(--gutter);
   width: 18px;
   height: 18px;
   background: currentColor;
   mask: var(--icon-down) center / contain no-repeat;
   transform: translateY(-50%);
+}
+.group summary:hover {
+  background: var(--soft);
+}
+/* En la columna de costado, la letra baja un punto para que "Dominantes secundarias" entre en un renglón. */
+@container side (max-width: 360px) {
+  .group summary {
+    font-size: 13px;
+  }
 }
 .group[open] summary::after {
   transform: translateY(-50%) rotate(180deg);

@@ -682,7 +682,8 @@ export function colorGroups(key: Key, from: Chord | null): ColorGroup[] {
     secondary.push({
       chord: dominant,
       label: `V7 de ${ROMAN[item.degree]}`,
-      why: `Empuja hacia el ${ROMAN[item.degree]}. Color, no cambio de tonalidad.`,
+      // El rótulo ya dice a qué grado empuja, y la intro lo que hace: la tarjeta no lo repite.
+      why: '',
     });
   }
   if (secondary.length) {
@@ -690,7 +691,7 @@ export function colorGroups(key: Key, from: Chord | null): ColorGroup[] {
       id: 'secundarias',
       title: 'Dominantes secundarias',
       intro:
-        'Un V7 prestado para enfatizar la ida a un grado. Con novena mayor se vuelve dulce; con novena menor, nervioso.',
+        'Un V7 prestado que empuja hacia un grado: color, no cambio de tonalidad. Con novena mayor se vuelve dulce; con novena menor, nervioso.',
       chords: secondary,
     });
   }
