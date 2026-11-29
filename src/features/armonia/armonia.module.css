@@ -318,35 +318,46 @@
   color: var(--paper);
 }
 
+/* Cada grupo es un renglón: el nombre y la cuenta corren como texto y la flecha queda fija a la derecha,
+   así un nombre largo no manda la flecha a otro renglón. */
 .group {
-  margin-top: 10px;
   border-top: 2px solid var(--ink);
 }
+p + .group {
+  margin-top: 10px;
+}
 .group summary {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0 4px;
-  min-height: var(--touch);
-  padding-top: 6px;
+  position: relative;
+  padding: 11px 28px 11px 0;
+  list-style: none;
   cursor: pointer;
-  font: 900 semi-expanded 15px/1.2 var(--heavy);
+  font: 900 semi-expanded 14px/1.2 var(--heavy);
   text-transform: uppercase;
+}
+.group[open] {
+  padding-bottom: 12px;
+}
+.group summary::-webkit-details-marker {
+  display: none;
 }
 .group summary::after {
   content: '';
+  position: absolute;
+  top: 50%;
+  right: 0;
   width: 18px;
   height: 18px;
   background: currentColor;
   mask: var(--icon-down) center / contain no-repeat;
-  margin-left: auto;
+  transform: translateY(-50%);
 }
 .group[open] summary::after {
-  transform: rotate(180deg);
+  transform: translateY(-50%) rotate(180deg);
 }
 .group summary span {
   font: 600 13px/1.2 var(--ui);
   text-transform: none;
+  white-space: nowrap;
 }
 .subhead {
   font: 900 semi-expanded 15px/1.2 var(--heavy);
@@ -654,6 +665,10 @@
 }
 .section > summary > * {
   flex: 1;
+}
+/* Cerrada, la cabecera es solo un renglón: sin el margen que deja para lo de abajo. */
+.section:not([open]) > summary > * {
+  margin-bottom: 0;
 }
 .section > summary::after {
   content: '';
