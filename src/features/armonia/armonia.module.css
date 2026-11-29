@@ -450,6 +450,10 @@ p + .group {
     font-size: 13px;
   }
 }
+/* La ayuda va pegada al título del grupo: el aire ya lo da el relleno de abajo del renglón. */
+.group summary + p {
+  margin-top: 0;
+}
 .group[open] summary::after {
   transform: translateY(-50%) rotate(180deg);
 }
