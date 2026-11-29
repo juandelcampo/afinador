@@ -297,6 +297,7 @@ function ColorShape({
   shapeCount,
   onColor,
   onShape,
+  onPreview,
 }: {
   chord: Chord;
   name: (chord: Chord) => string;
@@ -305,6 +306,8 @@ function ColorShape({
   shapeCount: number;
   onColor: (suffix: string) => void;
   onShape: (shape: number) => void;
+  /** Escuchar un color antes de elegirlo. */
+  onPreview?: (suffix: string) => void;
 }) {
   const colors = variantsOf(chord);
   // Si el acorde vino con un color que no está en la lista (un sus4 de otro lado), queda arriba.
@@ -326,6 +329,7 @@ function ColorShape({
             detail: variant.why || undefined,
           }))}
           onChange={onColor}
+          onPreview={onPreview}
         />
       </div>
       {/* Siempre está, aunque haya una sola figura: así todas las barras miden lo mismo. */}
@@ -402,12 +406,10 @@ function ChordCard({
         </strong>
         {feeling && <Feeling feeling={feeling} />}
         {text && <span className={styles.words}>{text}</span>}
-        {/* Cómo se arma se ve en la vuelta: acá solo se avisa si la mano no llega. */}
-        {!fingering && (
-          <span className={styles.tab} data-missing>
-            La mano no llega
-          </span>
-        )}
+        {/* Cómo se arma, apretado en un renglón como en la vuelta: sigue a la figura elegida. */}
+        <span className={styles.tab} data-missing={!fingering}>
+          {fingering ? compactShape(fingering) : 'La mano no llega'}
+        </span>
       </button>
       <button type="button" className={styles.add} onClick={onAdd} aria-label={`Sumar ${name} a la vuelta`}>
         +
@@ -916,6 +918,7 @@ export default function ArmoniaRoute() {
                           shapeAt={Math.min(chord.shape ?? 0, Math.max(0, shapeCount - 1))}
                           shapeCount={shapeCount}
                           onColor={(suffix) => pickDegree(pickedDegree, { root: chord.root, suffix })}
+                          onPreview={(suffix) => listen({ root: chord.root, suffix })}
                           onShape={(shape) =>
                             pickDegree(pickedDegree, { ...chord, shape: shape || undefined })
                           }
@@ -1226,6 +1229,7 @@ export default function ArmoniaRoute() {
                           shapeAt={shapeAt}
                           shapeCount={shapeCount}
                           onColor={(suffix) => setColorAt(index, suffix)}
+                          onPreview={(suffix) => listen({ root: chord.root, suffix })}
                           onShape={(shape) => setShapeAt(index, shape)}
                         />
                       </li>

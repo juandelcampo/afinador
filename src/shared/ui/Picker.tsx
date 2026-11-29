@@ -32,6 +32,7 @@ export function Picker({
   ariaLabel,
   columns,
   showDetail,
+  onPreview,
 }: {
   id?: string;
   /** El rótulo del campo: MUNDO, TÓNICA. */
@@ -51,6 +52,11 @@ export function Picker({
   columns?: number;
   /** Mostrar también el detalle de lo elegido en el campo, como las notas de la afinación. */
   showDetail?: boolean;
+  /**
+   * Para escuchar una opción antes de elegirla: suena al pasar el mouse o al llegar con las flechas. Con una
+   * pausa corta, así recorrer la lista no dispara una por fila; al abrirla no suena nada.
+   */
+  onPreview?: (value: string) => void;
 }) {
   const panelId = useId();
   const trigger = useRef<HTMLButtonElement>(null);
@@ -60,6 +66,13 @@ export function Picker({
   const current = all.flatMap((group) => group.options).find((option) => option.value === value);
   /** Los grupos abiertos: al abrir la lista, solo el que tiene lo elegido. */
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
+  const previewTimer = useRef<number | undefined>(undefined);
+  const preview = (next: string | undefined) => {
+    window.clearTimeout(previewTimer.current);
+    if (!onPreview || next === undefined) return;
+    previewTimer.current = window.setTimeout(() => onPreview(next), 150);
+  };
+  useEffect(() => () => window.clearTimeout(previewTimer.current), []);
 
   /** La lista va pegada abajo del campo, o arriba si abajo no hay lugar, y mide lo mismo que el campo: no se
    *  escapa por los costados. */
@@ -90,7 +103,10 @@ export function Picker({
     const onToggle = (event: Event) => {
       const isOpen = (event as ToggleEvent).newState === 'open';
       setOpen(isOpen);
-      if (!isOpen) return;
+      if (!isOpen) {
+        window.clearTimeout(previewTimer.current);
+        return;
+      }
       const home = all.find((group) => group.options.some((option) => option.value === value));
       setExpanded(new Set(home ? [home.id] : []));
       // Lo elegido a la vista y con el foco: las flechas siguen desde ahí.
@@ -121,6 +137,7 @@ export function Picker({
   });
 
   const choose = (next: string) => {
+    window.clearTimeout(previewTimer.current);
     panel.current?.hidePopover();
     trigger.current?.focus();
     if (next !== value) onChange(next);
@@ -143,7 +160,9 @@ export function Picker({
       (button) => button.offsetParent !== null,
     );
     const at = buttons.indexOf(document.activeElement as HTMLElement);
-    buttons[Math.min(Math.max(at + step, 0), buttons.length - 1)]?.focus();
+    const next = buttons[Math.min(Math.max(at + step, 0), buttons.length - 1)];
+    next?.focus();
+    preview(next?.dataset.option);
   };
 
   const button = (
@@ -211,6 +230,10 @@ export function Picker({
                     data-option={option.value}
                     aria-current={option.value === value || undefined}
                     onClick={() => choose(option.value)}
+                    onPointerEnter={(event) => {
+                      if (event.pointerType === 'mouse') preview(option.value);
+                    }}
+                    onPointerLeave={() => preview(undefined)}
                   >
                     <strong>{option.label}</strong>
                     {option.detail && <small>{option.detail}</small>}

@@ -23,12 +23,12 @@ test.describe('armonía', () => {
     expect(errors).toEqual([]);
   });
 
-  test('los grados muestran su emoción, sin la figura, y suenan al tocarlos', async ({ page }) => {
+  test('los grados muestran su emoción y cómo se arman, y suenan al tocarlos', async ({ page }) => {
     const errors = watchErrors(page);
     await goto(page, '/armonia?escala=mayor&tono=0');
     const degrees = page.getByTestId('degrees');
     await expect(degrees.getByRole('button', { name: 'Escuchar G7' })).toContainText('ALEGRE ++');
-    await expect(degrees.getByRole('button', { name: 'Escuchar C' })).not.toContainText('× 3 2 0 1 0');
+    await expect(degrees.getByRole('button', { name: 'Escuchar C' })).toContainText('×32010');
     await degrees.getByRole('button', { name: 'Escuchar C' }).click();
     await expect.poll(() => plucks(page)).toBeGreaterThanOrEqual(5);
 
@@ -260,6 +260,14 @@ test.describe('armonía', () => {
     // Al tocar otro grado, la barra pasa a ser la suya.
     await degrees.getByRole('button', { name: 'Escuchar F' }).click();
     await expect(degrees.getByRole('button', { name: 'Escuchar F' })).toHaveAttribute('aria-pressed', 'true');
+
+    // Preescucha: con el mouse encima de un color, suena sin elegirlo.
+    await bar.getByRole('button', { name: /^Color de F:/ }).click();
+    const before = await plucks(page);
+    await page.locator('[popover]:popover-open [data-option="maj7"]').hover();
+    await expect.poll(() => plucks(page)).toBeGreaterThan(before);
+    await expect(degrees.getByRole('listitem').nth(3).locator('strong').first()).toHaveText('F');
+    await page.keyboard.press('Escape');
     await pick(page, bar.getByRole('button', { name: /^Color de F:/ }), 'maj7');
     await expect(degrees.getByRole('listitem').nth(3).locator('strong').first()).toHaveText('Fmaj7');
     await bar.getByRole('button', { name: /^Otra figura de Fmaj7: va la 1/ }).click();
