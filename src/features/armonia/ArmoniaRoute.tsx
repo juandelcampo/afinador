@@ -357,6 +357,8 @@ interface CardProps {
   mark?: ReactNode;
   /** Abajo de la tarjeta: el color y la figura, en las que se pueden cambiar. */
   bar?: ReactNode;
+  /** El grado elegido: la barra de color y figura de abajo de los grados es la suya. */
+  pressed?: boolean;
   onListen: () => void;
   onAdd: () => void;
 }
@@ -368,12 +370,29 @@ interface CardProps {
 const fitName = (text: string) => ({ '--chars': [...text].length }) as CSSProperties;
 
 /** Un acorde para escuchar (la tarjeta entera) y sumar a la vuelta (el +). */
-function ChordCard({ name, label, feeling, words, fingering, mark, bar, onListen, onAdd }: CardProps) {
+function ChordCard({
+  name,
+  label,
+  feeling,
+  words,
+  fingering,
+  mark,
+  bar,
+  pressed,
+  onListen,
+  onAdd,
+}: CardProps) {
   // De la emoción del grado, las dos primeras palabras: con cuatro, la tarjeta se volvía un párrafo.
   const text = words ?? (feeling ? feeling.words.slice(0, 2).join('. ') + '.' : undefined);
   return (
     <li className={styles.card}>
-      <button type="button" className={styles.listen} onClick={onListen} aria-label={`Escuchar ${name}`}>
+      <button
+        type="button"
+        className={styles.listen}
+        onClick={onListen}
+        aria-label={`Escuchar ${name}`}
+        aria-pressed={pressed}
+      >
         <span className={styles.cardTop}>
           <span className={styles.degree}>{label}</span>
           {mark}
@@ -446,6 +465,11 @@ export default function ArmoniaRoute() {
   const [circleOpen, setCircleOpen] = useState(false);
   /** El acorde que tocaste en la rueda: va al medio con su +. */
   const [circlePick, setCirclePick] = useState<Chord | null>(null);
+  /**
+   * El grado que tocaste y el color y la figura que le elegiste antes de sumarlo. Es de ese mundo: al cambiar
+   * de tónica o de escala, vuelve el I con su tríada.
+   */
+  const [degreePick, setDegreePick] = useState<{ world: string; degree: number; chord: Placed } | null>(null);
   /** Sin lugar para las tres columnas, abrir un costado pliega el otro: el medio no se aplasta. */
   const openSide = (side: 'left' | 'right') => {
     const cramped = window.matchMedia('(max-width: 1179px)').matches;
@@ -671,6 +695,18 @@ export default function ArmoniaRoute() {
     picked: circlePick,
   };
 
+  const world = `${tonic}|${scale.id}`;
+  const pick = degreePick?.world === world ? degreePick : null;
+  /** El grado elegido (de entrada, el I) y cómo quedó. */
+  const pickedDegree = pick && degrees[pick.degree] ? pick.degree : 0;
+  const chordOfDegree = (degree: number): Placed =>
+    pick?.degree === degree ? pick.chord : degrees[degree]!.chord;
+  /** Elige un grado, o le cambia el color o la figura, y suena. */
+  const pickDegree = (degree: number, chord: Placed) => {
+    setDegreePick({ world, degree, chord });
+    listen(chord);
+  };
+
   const card = (chord: Placed, label: string, extra: Partial<CardProps> = {}, id?: string) => (
     <ChordCard
       key={id ?? chordToken(chord) + label}
@@ -838,16 +874,21 @@ export default function ArmoniaRoute() {
               </div>
               <div className={styles.worldChords}>
                 <h3 className={styles.subhead}>Sus acordes</h3>
-                <p className={ui.hint}>Tocá un acorde para escucharlo; el + lo suma a tu vuelta.</p>
+                <p className={ui.hint}>
+                  Tocá un acorde para escucharlo y cambiale el color o la figura abajo; el + lo suma a tu
+                  vuelta.
+                </p>
                 <ul className={styles.cards} data-testid="degrees">
-                  {/* La tarjeta del grado dice solo lo que hace falta para elegir de oído: el nombre, su
-                      emoción y el +. Cómo se arma, el color y la figura se cambian ya en la vuelta. */}
+                  {/* La tarjeta del grado es chica: el nombre, su emoción y el +. El color y la figura del
+                      grado que tocaste se eligen en una sola barra, abajo de todos. */}
                   {degrees.map((item, degree) =>
                     card(
-                      item.chord,
-                      degreeLabel(item.chord, key),
+                      chordOfDegree(degree),
+                      degreeLabel(chordOfDegree(degree), key),
                       {
                         feeling: item.feeling,
+                        pressed: degree === pickedDegree,
+                        onListen: () => pickDegree(degree, chordOfDegree(degree)),
                         mark: item.characteristic ? (
                           <span className={styles.star} title="Grado característico">
                             ★
@@ -862,6 +903,26 @@ export default function ArmoniaRoute() {
                     ),
                   )}
                 </ul>
+                {degrees[pickedDegree] &&
+                  (() => {
+                    const chord = chordOfDegree(pickedDegree);
+                    const shapeCount = shapesOf(chord).length;
+                    return (
+                      <div className={styles.degreePick} data-testid="grado-elegido">
+                        <span className={styles.degreePickLabel}>{degreeLabel(chord, key)}</span>
+                        <ColorShape
+                          chord={chord}
+                          name={name}
+                          shapeAt={Math.min(chord.shape ?? 0, Math.max(0, shapeCount - 1))}
+                          shapeCount={shapeCount}
+                          onColor={(suffix) => pickDegree(pickedDegree, { root: chord.root, suffix })}
+                          onShape={(shape) =>
+                            pickDegree(pickedDegree, { ...chord, shape: shape || undefined })
+                          }
+                        />
+                      </div>
+                    );
+                  })()}
               </div>
               <button
                 type="button"

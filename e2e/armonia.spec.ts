@@ -246,16 +246,31 @@ test.describe('armonía', () => {
     expect(errors).toEqual([]);
   });
 
-  test('la tarjeta del grado es chica: el + suma la tríada y el color se elige en la vuelta', async ({
-    page,
-  }) => {
+  test('el grado que tocás elige su color y su figura abajo, antes de sumarlo', async ({ page }) => {
     const errors = watchErrors(page);
     await goto(page, '/armonia?escala=mayor&tono=0');
-    const tonic = page.getByTestId('degrees').getByRole('listitem').first();
+    const degrees = page.getByTestId('degrees');
+    const bar = page.getByTestId('grado-elegido');
+    // La tarjeta sigue chica: el color y la figura van en una sola barra, de entrada la del I.
+    const tonic = degrees.getByRole('listitem').first();
     await expect(tonic.getByRole('button', { name: /^Color de C/ })).toHaveCount(0);
-    await expect(tonic.getByRole('button', { name: /^Otra figura de C/ })).toHaveCount(0);
-    await tonic.getByRole('button', { name: 'Sumar C a la vuelta' }).click();
-    await expect(page).toHaveURL(/v=C(&|$)/);
+    await expect(degrees.getByRole('button', { name: 'Escuchar C' })).toHaveAttribute('aria-pressed', 'true');
+    await expect(bar.getByRole('button', { name: /^Color de C:/ })).toBeVisible();
+
+    // Al tocar otro grado, la barra pasa a ser la suya.
+    await degrees.getByRole('button', { name: 'Escuchar F' }).click();
+    await expect(degrees.getByRole('button', { name: 'Escuchar F' })).toHaveAttribute('aria-pressed', 'true');
+    await pick(page, bar.getByRole('button', { name: /^Color de F:/ }), 'maj7');
+    await expect(degrees.getByRole('listitem').nth(3).locator('strong').first()).toHaveText('Fmaj7');
+    await bar.getByRole('button', { name: /^Otra figura de Fmaj7: va la 1/ }).click();
+    await expect(bar.getByRole('button', { name: /^Otra figura de Fmaj7: va la 2/ })).toBeVisible();
+    await degrees.getByRole('button', { name: 'Sumar Fmaj7 a la vuelta' }).click();
+    await expect(page).toHaveURL(/v=Fmaj7\.1(&|$)/);
+
+    // Otro mundo: los grados vuelven a sus tríadas y la barra al I.
+    await pick(page, 'tonica', '2');
+    await expect(degrees.getByRole('listitem').nth(3).locator('strong').first()).toHaveText('G');
+    await expect(bar.getByRole('button', { name: /^Color de D:/ })).toBeVisible();
     expect(errors).toEqual([]);
   });
 

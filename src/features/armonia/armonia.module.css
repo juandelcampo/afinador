@@ -240,6 +240,31 @@
   background: var(--accent);
   color: var(--on-accent);
 }
+/* El grado elegido, el de la barra de color y figura: el recuadro en tinta, más grueso, como en la vuelta. */
+.listen[aria-pressed='true'] {
+  box-shadow: inset 0 0 0 3px var(--ink);
+}
+/* Abajo de los grados, una sola barra: el color y la figura del grado que tocaste. */
+.degreePick {
+  display: flex;
+  margin-top: 6px;
+  border: 2px solid var(--ink);
+  background: var(--paper);
+}
+.degreePickLabel {
+  display: flex;
+  flex: none;
+  align-items: center;
+  /* Ancho fijo: de I a VIIm7♭5, el rótulo no corre el color ni la figura. */
+  width: 11ch;
+  padding: 0 8px;
+  border-right: var(--split);
+  font: 700 13px/1.2 var(--mono);
+}
+.degreePick > .pickBar {
+  flex: 1;
+  min-width: 0;
+}
 .cardTop {
   display: flex;
   justify-content: space-between;
