@@ -291,7 +291,8 @@
 .chordName {
   /* Nunca se parte: con muchos caracteres, la letra baja hasta entrar en la columna de la tarjeta (todo el
      ancho menos el + y los márgenes). 0.72 es lo que ocupa cada carácter de esta letra, en em. */
-  font: 900 semi-expanded min(22px, calc((100cqi - var(--touch) - 22px) / (var(--chars, 4) * 0.72)))/1.1
+  font: 900 semi-expanded
+    min(var(--name-max, 22px), calc((100cqi - var(--touch) - 22px) / (var(--chars, 4) * 0.72)))/1.1
     var(--heavy);
   white-space: nowrap;
 }
@@ -1072,36 +1073,64 @@ p + .group {
   display: none;
 }
 .circleToggle {
-  display: flex;
-  align-items: center;
-  gap: 4px;
+  position: relative;
+  display: block;
   width: 100%;
-  min-height: var(--touch);
   margin-top: 14px;
-  padding: 6px 0 0;
+  padding: 11px 26px 11px 0;
   border: 0;
   border-top: 2px solid var(--ink);
   background: none;
   color: var(--ink);
   cursor: pointer;
-  font: 900 semi-expanded 15px/1.2 var(--heavy);
+  font: 900 semi-expanded 14px/1.2 var(--heavy);
   text-align: left;
   text-transform: uppercase;
 }
+/* Como los grupos de Más acordes: el nombre y lo de al lado corren como texto, la flecha fija a la derecha. */
 .circleToggle span {
   font: 600 13px/1.2 var(--ui);
   text-transform: none;
+  white-space: nowrap;
 }
 .circleToggle::after {
   content: '';
+  position: absolute;
+  top: 50%;
+  right: 0;
   width: 18px;
   height: 18px;
   background: currentColor;
   mask: var(--icon-down) center / contain no-repeat;
-  margin-left: auto;
+  transform: translateY(-50%);
 }
 .circleToggle[aria-expanded='true']::after {
-  transform: rotate(180deg);
+  transform: translateY(-50%) rotate(180deg);
+}
+/* Los grados llenan el ancho, sin hueco a la derecha ni uno suelto abajo: cuatro y tres, y siete en fila
+   (con el nombre más grande) cuando cada tarjeta tiene lugar para su emoción. Las ayudas no pasan de un renglón que se lea. */
+.worldChords {
+  container: degrees / inline-size;
+}
+@container degrees (min-width: 560px) {
+  .worldChords > .cards {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@container degrees (min-width: 900px) {
+  .worldChords > .cards {
+    --name-max: 26px;
+  }
+}
+@container degrees (min-width: 1150px) {
+  .worldChords > .cards {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    --name-max: 26px;
+  }
+}
+.world > p:not(.worldName),
+.worldChords > p {
+  max-width: 100ch;
 }
 @container center (min-width: 940px) {
   .worldGrid {
@@ -1387,4 +1416,9 @@ p + .group {
 /* Debajo de Cerrar con… y Otra vuelta…: el link para tocar la escala encima de la vuelta. */
 .escalasLink {
   margin-top: 6px;
+}
+
+/* El título del editor es un acorde: Bm no es BM, así que no va en mayúsculas. */
+.chordTitle {
+  text-transform: none;
 }

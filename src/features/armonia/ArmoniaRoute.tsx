@@ -459,9 +459,15 @@ export default function ArmoniaRoute() {
   const [sheet, setSheet] = useState<'editor' | 'arrancar' | 'cerrar' | null>(null);
   /** La vuelta como vista principal: pasa al medio y el mundo se va a un costado. */
   const [wide, setWide] = useState(false);
-  /** En pantallas anchas, las columnas de los costados se pliegan como en el Afinador y arrancan cerradas: el mundo manda. */
+  /**
+   * En pantallas anchas, las columnas de los costados se pliegan como en el Afinador. Arrancan cerradas: el
+   * mundo manda. Desde 1600 px sobra lugar, y tu vuelta arranca abierta para que no quede media pantalla vacía.
+   */
   const [leftOpen, setLeftOpen] = useState(false);
-  const [rightOpen, setRightOpen] = useState(false);
+  // Hasta que la abras o la cierres, tu vuelta sigue al ancho con que se abrió la página (después de hidratar:
+  // la página estática no sabe cuánto mide la pantalla).
+  const [rightChoice, setRightOpen] = useState<boolean | null>(null);
+  const rightOpen = rightChoice ?? (hydrated && window.matchMedia('(min-width: 1600px)').matches);
   /** La rueda arranca abierta donde entra al lado de los acordes; en el celular, cerrada. */
   /** En el celular la rueda se abre a pedido; en pantalla ancha está siempre a la vista. */
   const [circleOpen, setCircleOpen] = useState(false);
@@ -1324,7 +1330,7 @@ export default function ArmoniaRoute() {
       <Sheet
         fixed
         open={sheet === 'editor' && activeChord !== null}
-        title={activeChord ? name(activeChord) : ''}
+        title={activeChord ? <span className={styles.chordTitle}>{name(activeChord)}</span> : ''}
         onClose={closeSheet}
         tools={
           active !== null && (
