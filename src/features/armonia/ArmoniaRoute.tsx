@@ -487,7 +487,12 @@ export default function ArmoniaRoute() {
    * El grado que tocaste y el color y la figura que le elegiste antes de sumarlo. Es de ese mundo: al cambiar
    * de tónica o de escala, vuelve el I con su tríada.
    */
-  const [degreePick, setDegreePick] = useState<{ world: string; degree: number; chord: Placed } | null>(null);
+  /** El grado elegido y cómo quedó cada grado tocado (su color y su figura), en el mundo de ahora. */
+  const [degreePick, setDegreePick] = useState<{
+    world: string;
+    degree: number;
+    chords: Record<number, Placed>;
+  } | null>(null);
   /** Sin lugar para las tres columnas, abrir un costado pliega el otro: el medio no se aplasta. */
   const openSide = (side: 'left' | 'right') => {
     const cramped = window.matchMedia('(max-width: 1179px)').matches;
@@ -717,11 +722,12 @@ export default function ArmoniaRoute() {
   const pick = degreePick?.world === world ? degreePick : null;
   /** El grado elegido (de entrada, el I) y cómo quedó. */
   const pickedDegree = pick && degrees[pick.degree] ? pick.degree : 0;
-  const chordOfDegree = (degree: number): Placed =>
-    pick?.degree === degree ? pick.chord : degrees[degree]!.chord;
+  /** Cada grado queda como lo dejaste aunque después toques otro; al cambiar de mundo, todos vuelven a las
+   *  tríadas. */
+  const chordOfDegree = (degree: number): Placed => pick?.chords[degree] ?? degrees[degree]!.chord;
   /** Elige un grado, o le cambia el color o la figura, y suena. */
   const pickDegree = (degree: number, chord: Placed) => {
-    setDegreePick({ world, degree, chord });
+    setDegreePick({ world, degree, chords: { ...pick?.chords, [degree]: chord } });
     listen(chord);
   };
 

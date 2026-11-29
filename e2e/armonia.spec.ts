@@ -275,6 +275,12 @@ test.describe('armonía', () => {
     await degrees.getByRole('button', { name: 'Sumar Fmaj7 a la vuelta' }).click();
     await expect(page).toHaveURL(/v=Fmaj7\.1(&|$)/);
 
+    // Tocar otro grado no le borra el color al anterior: el IV sigue en Fmaj7 y con su figura.
+    await degrees.getByRole('button', { name: 'Escuchar G' }).click();
+    await expect(degrees.getByRole('listitem').nth(3).locator('strong').first()).toHaveText('Fmaj7');
+    await degrees.getByRole('button', { name: 'Escuchar Fmaj7' }).click();
+    await expect(bar.getByRole('button', { name: /^Otra figura de Fmaj7: va la 2/ })).toBeVisible();
+
     // Otro mundo: los grados vuelven a sus tríadas y la barra al I.
     await pick(page, 'tonica', '2');
     await expect(degrees.getByRole('listitem').nth(3).locator('strong').first()).toHaveText('G');
