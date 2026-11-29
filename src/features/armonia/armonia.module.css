@@ -201,6 +201,19 @@
   content: '⚡ ';
 }
 
+/* Arriba, Mis vueltas: con el título a la vista va a su derecha, como Mis ritmos en Ritmo, y la fila de lo
+   que se elige entra en un renglón aunque haya un costado abierto. Sin título (celular, tableta), va en la fila. */
+@media (min-width: 960px) {
+  .top {
+    position: relative;
+  }
+  .saved {
+    position: absolute;
+    top: 14px;
+    right: var(--gutter);
+  }
+}
+
 /* Tarjetas de acordes */
 .cards {
   display: grid;
@@ -257,14 +270,19 @@
   background: var(--paper);
   color: var(--ink);
 }
-/* Abajo de los grados, una sola barra: el color y la figura del grado que tocaste. */
+/* La barra de color y figura del grado que tocaste: la última pieza de la grilla de los grados. */
 .degreePick {
   display: flex;
-  /* Con un tope: a todo el ancho, el color quedaba como una raya larga y vacía. */
-  max-width: 480px;
-  margin-top: 6px;
+  min-width: 0;
   border: 2px solid var(--ink);
   background: var(--paper);
+  /* Se mide a sí misma: en una celda sola se apila como una tarjeta, con más lugar va en fila. */
+  container-type: inline-size;
+}
+.degreePickBody {
+  display: flex;
+  flex: 1;
+  min-width: 0;
 }
 .degreePickLabel {
   display: flex;
@@ -276,7 +294,11 @@
   border-right: var(--split);
   font: 700 13px/1.2 var(--mono);
 }
-.degreePick > .pickBar {
+/* "Color y figura" solo se lee cuando la barra es una tarjeta más; en fila alcanza con el grado. */
+.degreePickLabel small {
+  display: none;
+}
+.degreePickBody > .pickBar {
   flex: 1;
   min-width: 0;
 }
@@ -1112,20 +1134,66 @@ p + .group {
 .worldChords {
   container: degrees / inline-size;
 }
+/* Las columnas son fijas (dos, cuatro o siete) para saber cuántas celdas quedan libres en la última fila:
+   ahí va la barra del grado elegido (las cuenta `restOf`). */
+.degreeGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 8px;
+}
+.degreeGrid > .cards {
+  display: contents;
+}
+.degreeGrid > .degreePick {
+  grid-column: span var(--rest-2);
+}
 @container degrees (min-width: 560px) {
-  .worldChords > .cards {
+  .degreeGrid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .degreeGrid > .degreePick {
+    grid-column: span var(--rest-4);
   }
 }
 @container degrees (min-width: 900px) {
-  .worldChords > .cards {
+  .degreeGrid {
     --name-max: 26px;
   }
 }
 @container degrees (min-width: 1150px) {
-  .worldChords > .cards {
+  .degreeGrid {
     grid-template-columns: repeat(7, minmax(0, 1fr));
     --name-max: 26px;
+  }
+  .degreeGrid > .degreePick {
+    grid-column: span var(--rest-7);
+  }
+}
+/* En una celda sola, la barra es una tarjeta más: el grado arriba, como en las otras, y el color y la figura
+   pegados abajo (en una celda muy angosta, uno debajo del otro, como en las tarjetas de la vuelta). */
+@container (max-width: 319px) {
+  .degreePickBody {
+    flex-direction: column;
+  }
+  .degreePickLabel {
+    display: grid;
+    flex: 1;
+    align-content: start;
+    gap: 3px;
+    width: auto;
+    padding: 6px 8px 8px;
+    border-right: 0;
+    border-bottom: var(--split);
+  }
+  .degreePickLabel small {
+    display: block;
+    font: 600 12px/1.3 var(--ui);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .degreePickBody > .pickBar {
+    flex: none;
   }
 }
 .world > p:not(.worldName),

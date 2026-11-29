@@ -373,6 +373,16 @@ interface CardProps {
  */
 const fitName = (text: string) => ({ '--chars': [...text].length }) as CSSProperties;
 
+/**
+ * Cuántas columnas ocupa la barra de color y figura en la grilla de los grados, para cada cantidad de columnas
+ * (2 en el celular, 4 y 7 con lugar): las que quedan libres en la última fila. Si la fila está llena, va abajo
+ * con un ancho que alcance para el color y la figura en fila, sin estirarse de lado a lado.
+ */
+const restOf = (count: number) => {
+  const rest = (columns: number, full: number) => (count % columns ? columns - (count % columns) : full);
+  return { '--rest-2': rest(2, 2), '--rest-4': rest(4, 2), '--rest-7': rest(7, 3) } as CSSProperties;
+};
+
 /** Un acorde para escuchar (la tarjeta entera) y sumar a la vuelta (el +). */
 function ChordCard({
   name,
@@ -797,7 +807,7 @@ export default function ArmoniaRoute() {
       >
         {/* Al medio, el mundo y sus acordes: lo principal. */}
         <div className={styles.center}>
-          <Slab>
+          <Slab className={styles.top}>
             <PageTitle eyebrow="Acordes por emoción" title="Armonía" toolName>
               <p>Elegí un mundo, escuchá qué dice cada acorde y armá tu vuelta.</p>
             </PageTitle>
@@ -837,17 +847,20 @@ export default function ArmoniaRoute() {
                 onChange={(value) => update({ escala: value })}
               />
               <TuneLink tuning={tuning} />
-              {/* Tus vueltas: se guarda la vuelta con su tonalidad y su afinación, como el link. */}
-              <Guardados
-                tool="armonia"
-                label="Mis vueltas"
-                title="Tus vueltas"
-                noun="esta vuelta"
-                name={vuelta.map(name).join(' ')}
-                detail={`${pitchName(spellIn(tonic, key), notation)} ${scale.name.toLowerCase()} · ${tuning.name}`}
-                search={params.toString()}
-                canSave={vuelta.length > 0}
-              />
+              {/* Tus vueltas: se guarda la vuelta con su tonalidad y su afinación, como el link. Con el título a
+                  la vista va arriba a la derecha, como Mis ritmos: en la fila no entraba con un costado abierto. */}
+              <div className={styles.saved}>
+                <Guardados
+                  tool="armonia"
+                  label="Mis vueltas"
+                  title="Tus vueltas"
+                  noun="esta vuelta"
+                  name={vuelta.map(name).join(' ')}
+                  detail={`${pitchName(spellIn(tonic, key), notation)} ${scale.name.toLowerCase()} · ${tuning.name}`}
+                  search={params.toString()}
+                  canSave={vuelta.length > 0}
+                />
+              </div>
             </Setup>
           </Slab>
 
@@ -882,56 +895,62 @@ export default function ArmoniaRoute() {
               </div>
               <div className={styles.worldChords}>
                 <h3 className={styles.subhead}>Sus acordes</h3>
-                <p className={ui.hint}>
-                  Tocá un acorde para escucharlo y cambiale el color o la figura abajo; el + lo suma a tu
-                  vuelta.
-                </p>
-                <ul className={styles.cards} data-testid="degrees">
-                  {/* La tarjeta del grado es chica: el nombre, su emoción y el +. El color y la figura del
+                <p className={ui.hint}>Tocá un acorde para escucharlo y el + lo suma a tu vuelta.</p>
+                {/* Una sola grilla para las tarjetas y la barra: la barra cae en el hueco que dejan los grados
+                    en la última fila (con siete, al lado del VII), así no suma un renglón. */}
+                <div className={styles.degreeGrid} style={restOf(degrees.length)}>
+                  <ul className={styles.cards} data-testid="degrees">
+                    {/* La tarjeta del grado es chica: el nombre, su emoción y el +. El color y la figura del
                       grado que tocaste se eligen en una sola barra, abajo de todos. */}
-                  {degrees.map((item, degree) =>
-                    card(
-                      chordOfDegree(degree),
-                      degreeLabel(chordOfDegree(degree), key),
-                      {
-                        feeling: item.feeling,
-                        pressed: degree === pickedDegree,
-                        onListen: () => pickDegree(degree, chordOfDegree(degree)),
-                        mark: item.characteristic ? (
-                          <span className={styles.star} title="Grado característico">
-                            ★
-                          </span>
-                        ) : item.risky ? (
-                          <span className={styles.risk} title="Tira hacia otra tónica">
-                            OJO
-                          </span>
-                        ) : undefined,
-                      },
-                      `grado-${degree}`,
-                    ),
-                  )}
-                </ul>
-                {degrees[pickedDegree] &&
-                  (() => {
-                    const chord = chordOfDegree(pickedDegree);
-                    const shapeCount = shapesOf(chord).length;
-                    return (
-                      <div className={styles.degreePick} data-testid="grado-elegido">
-                        <span className={styles.degreePickLabel}>{degreeLabel(chord, key)}</span>
-                        <ColorShape
-                          chord={chord}
-                          name={name}
-                          shapeAt={Math.min(chord.shape ?? 0, Math.max(0, shapeCount - 1))}
-                          shapeCount={shapeCount}
-                          onColor={(suffix) => pickDegree(pickedDegree, { root: chord.root, suffix })}
-                          onPreview={(suffix) => listen({ root: chord.root, suffix })}
-                          onShape={(shape) =>
-                            pickDegree(pickedDegree, { ...chord, shape: shape || undefined })
-                          }
-                        />
-                      </div>
-                    );
-                  })()}
+                    {degrees.map((item, degree) =>
+                      card(
+                        chordOfDegree(degree),
+                        degreeLabel(chordOfDegree(degree), key),
+                        {
+                          feeling: item.feeling,
+                          pressed: degree === pickedDegree,
+                          onListen: () => pickDegree(degree, chordOfDegree(degree)),
+                          mark: item.characteristic ? (
+                            <span className={styles.star} title="Grado característico">
+                              ★
+                            </span>
+                          ) : item.risky ? (
+                            <span className={styles.risk} title="Tira hacia otra tónica">
+                              OJO
+                            </span>
+                          ) : undefined,
+                        },
+                        `grado-${degree}`,
+                      ),
+                    )}
+                  </ul>
+                  {degrees[pickedDegree] &&
+                    (() => {
+                      const chord = chordOfDegree(pickedDegree);
+                      const shapeCount = shapesOf(chord).length;
+                      return (
+                        <div className={styles.degreePick} data-testid="grado-elegido">
+                          <div className={styles.degreePickBody}>
+                            <span className={styles.degreePickLabel}>
+                              {degreeLabel(chord, key)}
+                              <small>Color y figura</small>
+                            </span>
+                            <ColorShape
+                              chord={chord}
+                              name={name}
+                              shapeAt={Math.min(chord.shape ?? 0, Math.max(0, shapeCount - 1))}
+                              shapeCount={shapeCount}
+                              onColor={(suffix) => pickDegree(pickedDegree, { root: chord.root, suffix })}
+                              onPreview={(suffix) => listen({ root: chord.root, suffix })}
+                              onShape={(shape) =>
+                                pickDegree(pickedDegree, { ...chord, shape: shape || undefined })
+                              }
+                            />
+                          </div>
+                        </div>
+                      );
+                    })()}
+                </div>
               </div>
               <button
                 type="button"
