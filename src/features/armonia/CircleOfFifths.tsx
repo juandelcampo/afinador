@@ -221,21 +221,18 @@ export function CircleNotes({
                   ? `${name(picked)} ${chordColor(picked.suffix) === 'minor' ? 'menor' : 'mayor'} lleva ${signature.notes.map((note) => noteText(note, notation)).join(' ')}`
                   : `${name(picked)} ${chordColor(picked.suffix) === 'minor' ? 'menor' : 'mayor'} no lleva ♯ ni ♭`}
               </p>
-              <ol
-                className={styles.structure}
-                aria-label="Las notas de su escala y lo que hay entre una y otra"
-                title="T es un tono (dos trastes) y S un semitono (uno)"
-              >
-                {scale.map((item, index) => (
-                  <li key={index}>
-                    <span>{noteText(item.note, notation)}</span>
-                    <small data-step={item.next}>{item.next}</small>
-                  </li>
-                ))}
-                <li>
-                  <span>{noteText(scale[0]!.note, notation)}</span>
-                </li>
+              {/* Como en una cuerda: una casilla por traste, de la tónica a su octava. Un hueco entre dos notas es
+                  un tono; dos notas pegadas, un semitono. Se ve sin saber qué es T ni S. */}
+              <ol className={styles.structure} aria-label="Las notas de su escala, una casilla por traste">
+                {scale.flatMap((item, index) => [
+                  <li key={index}>{noteText(item.note, notation)}</li>,
+                  ...(item.next === 'T' ? [<li key={`${index}-hueco`} data-gap />] : []),
+                ])}
+                <li>{noteText(scale[0]!.note, notation)}</li>
               </ol>
+              <p className={ui.hint} data-keep>
+                Una casilla por traste: con hueco en el medio, un tono; pegadas, un semitono.
+              </p>
             </>
           )}
           <p className={ui.hint} data-keep>
